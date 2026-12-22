@@ -1,0 +1,98 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 检查版本
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+          grep -Fx "pkgver=$version" packaging/PKGBUILD
+          if [[ $GITHUB_REF_TYPE == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+      - name: 安装测试依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libadwaita-1-dev xvfb xauth dbus-daemon
+          rustup toolchain install 1.85.1 --profile minimal --component rustfmt,clippy
+          rustup override set 1.85.1
+      - name: 检查格式、静态分析和图形界面测试
+        env:
+          GTK_A11Y: none
+          GSK_RENDERER: cairo
+        run: |
+          cargo fmt --check
+          for mode in default compat; do
+            args=()
+            if [[ $mode == compat ]]; then args=(--no-default-features --features gui); fi
+            cargo clippy --locked --all-targets "${args[@]}" -- -D warnings
+            xvfb-run -a dbus-run-session -- cargo test --locked "${args[@]}" -- --include-ignored
+          done
+
+  package:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {format: deb, image: 'debian:13'}
+          - {format: deb12, image: 'debian:12'}
+          - {format: rpm, image: 'fedora:44'}
+          - {format: arch, image: 'archlinux:base'}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 构建并运行包内测试
+        run: |
+          mkdir out
+          docker run --rm -v "$PWD:/source:ro" -v "$PWD/out:/out" \
+            '${{ matrix.image }}' bash /source/.github/build.sh '${{ matrix.format }}'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-${{ matrix.format }}
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [test, package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: out
+      - name: 校验文件清单并发布
+        working-directory: out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          files=("elan-haptic-control_${v}-1_amd64.deb"
+                 "elan-haptic-control_${v}-1~deb12_amd64.deb"
+                 "elan-haptic-control-$v-1.fc44.x86_64.rpm"
+                 "elan-haptic-control-$v-1-x86_64.pkg.tar.zst")
+          sha256sum "${files[@]}" > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "ELAN 触摸板设置 $GITHUB_REF_NAME" --generate-notes \
+            --notes "Linux x86_64 · ThinkPad Z13 Gen 1 · ELAN06A0 (04F3:3231)
+
+          Debian 12 请下载带 deb12 的 DEB。Debian 13 和 Ubuntu 26.04/26.10 使用通用 DEB。Fedora 44/45 使用 RPM。Arch Linux 使用 pkg.tar.zst。
+
+          安装包未签名。请参阅 [安装与校验说明](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#安装)。" \
+            "${files[@]}" SHA256SUMS

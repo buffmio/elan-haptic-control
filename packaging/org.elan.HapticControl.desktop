@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ELAN 触摸板设置
+Comment=调节触觉反馈、触摸板和小红点按键力度
+Exec=/usr/bin/elan-haptic-control
+Icon=org.elan.HapticControl
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=ELAN;触摸板;小红点;振动;Touchpad;TrackPoint;Haptic;
+StartupNotify=true

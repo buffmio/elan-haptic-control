@@ -1,0 +1,12 @@
+[Unit]
+Description=恢复 ELAN 触摸板设置
+ConditionPathExists=/etc/elan-haptic/config.toml
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/elanctl restore --auto
+TimeoutStartSec=10s
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes

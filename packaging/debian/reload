@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+# 仅更新运行中系统的规则和单元缓存，不触发设备事件。
+case "$1" in
+    configure|remove|purge)
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload || true
+        fi
+        if [ -S /run/udev/control ]; then
+            udevadm control --reload-rules || true
+        fi
+        ;;
+esac
+exit 0

@@ -1,0 +1,11 @@
+Source: elan-haptic-control
+Section: utils
+Priority: optional
+Maintainer: Local Builder <root@localhost>
+
+Package: elan-haptic-control
+Architecture: amd64
+Depends: ${shlibs:Depends}, pkexec, polkitd, systemd, udev, hicolor-icon-theme
+Description: ELAN 触摸板设置
+ 调节 ThinkPad Z13 Gen 1 的 ELAN06A0 触摸板振动和按压力度，
+ 支持在设备上线时恢复保存的设置。

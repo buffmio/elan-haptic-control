@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="3.13 3.13 41.74 41.74">
+  <title>ELAN 触摸板 · 轻触</title>
+  <defs>
+    <linearGradient id="silver" x1=".2" y1="0" x2=".7" y2="1">
+      <stop stop-color="#f8fafc"/><stop offset="1" stop-color="#bbcadd"/>
+    </linearGradient>
+    <linearGradient id="blue" x1=".24" y1=".08" x2=".75" y2="1">
+      <stop stop-color="#28baff"/><stop offset=".55" stop-color="#087ef0"/><stop offset="1" stop-color="#224acd"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#bdcbda"/><stop offset="1" stop-color="#8293ad"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="40" height="36" rx="8" fill="url(#edge)"/>
+  <rect x="5" y="5" width="38" height="33" rx="7" fill="url(#silver)"/>
+  <path d="M24 31v6" stroke="#93a6bd" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="21" cy="18" r="8" fill="#86caff"/>
+  <circle cx="21" cy="18" r="5.4" fill="#eef8ff"/>
+  <path d="M18.3 30.4V18a2.7 2.7 0 0 1 5.4 0v7.6l11.1 2.5a5.5 5.5 0 0 1 4.2 6.5l-1.4 6.7a3.3 3.3 0 0 1-3.3 2.7H23a5 5 0 0 1-3.8-1.8l-8.6-10a2.65 2.65 0 0 1 3.6-3.8l4.1 3.2Z" fill="url(#blue)"/>
+</svg>

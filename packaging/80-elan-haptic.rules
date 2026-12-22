@@ -1,0 +1,2 @@
+# 只匹配这款 I²C ELAN 设备，保留 hidraw 原有权限。
+ACTION=="add", SUBSYSTEM=="hidraw", KERNELS=="0018:04F3:3231.*", TAG+="systemd", ENV{SYSTEMD_WANTS}+="elan-haptic-restore.service"

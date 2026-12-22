@@ -1,0 +1,29 @@
+# 本地源码包，在本目录运行 makepkg -si，保留上一级的 Rust 源码和锁文件。
+pkgname=elan-haptic-control
+pkgver=0.1.10
+pkgrel=1
+pkgdesc='ELAN 触摸板和小红点按键调节工具'
+arch=('x86_64')
+license=('custom')
+depends=('glibc' 'gcc-libs' 'glib2' 'gtk4' 'libadwaita' 'polkit' 'systemd')
+makedepends=('cargo')
+options=('!debug')
+
+prepare() {
+    cd "$startdir/.."
+    cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+
+build() {
+    cd "$startdir/.."
+    cargo build --release --locked --offline --target-dir "$srcdir/target"
+}
+
+check() {
+    cd "$startdir/.."
+    cargo test --release --locked --offline --target-dir "$srcdir/target"
+}
+
+package() {
+    DESTDIR="$pkgdir" "$startdir/install.sh" "$srcdir/target/release"
+}
