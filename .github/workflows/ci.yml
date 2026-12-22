@@ -20,7 +20,9 @@ jobs:
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
           grep -Fx "pkgver=$version" packaging/PKGBUILD
-          if [[ $GITHUB_REF_TYPE == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          revision=$(sed -n 's/^pkgrel=\([1-9][0-9]*\)$/\1/p' packaging/PKGBUILD)
+          test -n "$revision"
+          if [[ $GITHUB_REF_TYPE == tag ]]; then test "$GITHUB_REF_NAME" = "v$version-$revision"; fi
       - name: 安装测试依赖
         run: |
           sudo apt-get update
@@ -84,13 +86,13 @@ jobs:
         run: |
           v=${GITHUB_REF_NAME#v}
           # GitHub 发布时会把 ~ 改为点，先按最终文件名生成校验表。
-          mv "elan-haptic-control_${v}-1~deb12_amd64.deb" "elan-haptic-control_${v}-1.deb12_amd64.deb"
-          files=("elan-haptic-control_${v}-1_amd64.deb"
-                 "elan-haptic-control_${v}-1.deb12_amd64.deb"
-                 "elan-haptic-control-$v-1.fc44.x86_64.rpm"
-                 "elan-haptic-control-$v-1-x86_64.pkg.tar.zst")
+          mv "elan-haptic-control_${v}~deb12_amd64.deb" "elan-haptic-control_${v}.deb12_amd64.deb"
+          files=("elan-haptic-control_${v}_amd64.deb"
+                 "elan-haptic-control_${v}.deb12_amd64.deb"
+                 "elan-haptic-control-$v.fc44.x86_64.rpm"
+                 "elan-haptic-control-$v-x86_64.pkg.tar.zst")
           sha256sum "${files[@]}" > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
             --title "ELAN 触摸板设置 $GITHUB_REF_NAME" --generate-notes \
             --notes "Linux x86_64 · ThinkPad Z13 Gen 1 · ELAN06A0 (04F3:3231)
 

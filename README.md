@@ -28,7 +28,7 @@
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/buffmio/elan-haptic-control/releases/latest) 下载对应的安装包和 `SHA256SUMS`，放在同一目录。以下示例使用 0.1.10，升级时按实际文件名替换版本号。
+从 [GitHub Releases](https://github.com/buffmio/elan-haptic-control/releases/latest) 下载对应的安装包和 `SHA256SUMS`，放在同一目录。以下示例使用 0.1.10-2，升级时按实际文件名替换版本号。
 
 ```bash
 sha256sum --ignore-missing -c SHA256SUMS
@@ -38,12 +38,12 @@ sha256sum --ignore-missing -c SHA256SUMS
 
 | 发行版 | 安装命令 |
 | --- | --- |
-| Debian 13、Ubuntu 26.04 LTS 和 26.10 | `sudo apt install ./elan-haptic-control_0.1.10-1_amd64.deb` |
-| Debian 12 | `sudo apt install ./elan-haptic-control_0.1.10-1.deb12_amd64.deb` |
-| Fedora 44 和 45 | `sudo dnf install ./elan-haptic-control-0.1.10-1.fc44.x86_64.rpm` |
-| Arch Linux | `sudo pacman -U ./elan-haptic-control-0.1.10-1-x86_64.pkg.tar.zst` |
+| Debian 13、Ubuntu 26.04 LTS 和 26.10 | `sudo apt install ./elan-haptic-control_0.1.10-2_amd64.deb` |
+| Debian 12 | `sudo apt install ./elan-haptic-control_0.1.10-2.deb12_amd64.deb` |
+| Fedora 44 和 45 | `sudo dnf install ./elan-haptic-control-0.1.10-2.fc44.x86_64.rpm` |
+| Arch Linux | `sudo pacman -U ./elan-haptic-control-0.1.10-2-x86_64.pkg.tar.zst` |
 
-Debian 12 本地构建的文件名含 `1~deb12`，发布时改为 `1.deb12`，包内版本保持不变。兼容包使用 libadwaita 1.2，开关和标题栏采用 GTK4 原生控件。Fedora 44 和 45 共用在 Fedora 44 上构建的 RPM。升级无需先卸载。
+Debian 12 本地构建的文件名含 `2~deb12`，发布时改为 `2.deb12`，包内版本保持不变。兼容包使用 libadwaita 1.2，开关和标题栏采用 GTK4 原生控件。Fedora 44 和 45 共用在 Fedora 44 上构建的 RPM。升级无需先卸载。
 
 ## 首次使用
 
@@ -130,7 +130,9 @@ GTK_A11Y=none GSK_RENDERER=cairo xvfb-run -a dbus-run-session -- cargo test --lo
 
 向 `main` 推送、提交拉取请求或手动运行 [CI](.github/workflows/ci.yml) 时，GitHub Actions 会检查格式和 Clippy，在 Xvfb 下测试两套界面配置，并在四个发行版容器中分别构建和测试安装包。可在对应的 [Actions 运行记录](https://github.com/buffmio/elan-haptic-control/actions) 中下载构建产物。
 
-发布时同步更新 `Cargo.toml`、`Cargo.lock` 和 `packaging/PKGBUILD` 中的版本号，检查安装示例后推送对应的 `vX.Y.Z` 标签。只有标签匹配项目版本且所有任务通过，工作流才会将四个安装包和 SHA256 校验表发布到 GitHub Releases。
+所有发行版共用 `packaging/PKGBUILD` 中的打包修订号 `pkgrel`。仅更新打包内容时递增 `pkgrel`。发布新软件版本时，同步更新 `Cargo.toml`、`Cargo.lock` 和 `packaging/PKGBUILD` 的版本号，并将 `pkgrel` 重置为 1。
+
+检查安装示例后推送 `vX.Y.Z-N` 标签，例如 `v0.1.10-2`。只有标签与软件版本、打包修订号匹配且所有测试和构建通过，工作流才会将四个安装包和 SHA256 校验表发布到 GitHub Releases。
 
 CI 使用模拟设备，无法验证真实触摸板写入、桌面授权、断电恢复或 AppArmor 强制策略下的行为。
 

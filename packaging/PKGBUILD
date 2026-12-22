@@ -1,7 +1,7 @@
 # 本地源码包，在本目录运行 makepkg -si，保留上一级的 Rust 源码和锁文件。
 pkgname=elan-haptic-control
 pkgver=0.1.10
-pkgrel=1
+pkgrel=2
 pkgdesc='ELAN 触摸板和小红点按键调节工具'
 arch=('x86_64')
 license=('GPL-3.0-only')

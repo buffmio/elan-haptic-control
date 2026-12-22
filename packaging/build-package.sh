@@ -4,6 +4,8 @@ set -eu
 cd "$(dirname "$0")/.."
 name=elan-haptic-control
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+revision=$(sed -n 's/^pkgrel=\([1-9][0-9]*\)$/\1/p' packaging/PKGBUILD)
+[ -n "$revision" ] || { echo '无效的打包修订号' >&2; exit 1; }
 [ "$(uname -m)" = x86_64 ] || { echo '目前仅支持 x86_64' >&2; exit 1; }
 case "${1:-}" in
     deb|rpm) ;;
@@ -15,12 +17,11 @@ trap 'rm -rf "$work"' EXIT
 cargo fetch --locked --target x86_64-unknown-linux-gnu
 case "$1" in
     deb)
-        revision=1
         set -- --locked --release --offline
         if ! pkg-config --atleast-version=1.4 libadwaita-1; then
             pkg-config --atleast-version=1.2 libadwaita-1
             set -- "$@" --no-default-features --features gui
-            revision=1~deb12
+            revision="${revision}~deb12"
         fi
         cargo build "$@"
         cargo test "$@"
@@ -45,7 +46,7 @@ case "$1" in
             --transform="s,^,$name-$version/," Cargo.toml Cargo.lock LICENSE COPYRIGHT src \
             packaging/install.sh packaging/*.desktop packaging/*.svg \
             packaging/*.policy packaging/*.rules packaging/*.service
-        rpmbuild -bb --define "_topdir $work" --define "app_version $version" \
+        rpmbuild -bb --define "_topdir $work" --define "app_version $version" --define "app_revision $revision" \
             packaging/elan-haptic-control.spec
         cp "$work/RPMS/x86_64/$name-$version-"*.rpm "$out/"
         ;;

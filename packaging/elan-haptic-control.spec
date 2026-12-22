@@ -1,6 +1,6 @@
 Name:           elan-haptic-control
 Version:        %{app_version}
-Release:        1%{?dist}
+Release:        %{app_revision}%{?dist}
 Summary:        ELAN 触摸板设置
 License:        GPL-3.0-only
 ExclusiveArch:  x86_64
