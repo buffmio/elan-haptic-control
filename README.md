@@ -83,23 +83,6 @@ journalctl -b -u elan-haptic-restore.service
 
 卸载时按系统使用 `sudo apt remove elan-haptic-control`、`sudo dnf remove elan-haptic-control` 或 `sudo pacman -R elan-haptic-control`。应用生成的配置和备份保留在上述路径，卸载不会重设硬件。
 
-## SELinux 排查
-
-安装包沿用发行版的文件标签和权限，保留 Polkit 授权。安装时不加载额外策略，不修改 `/dev/hidraw*` 的权限，也不会主动触发恢复。Fedora 和 Debian 系的 systemd 单元、udev 规则可能使用不同的标签，不能直接跨发行版复制标签。
-
-在源码的 `packaging/` 目录运行下列只读检查。脚本按设备名称定位对应的 hidraw 节点，不读取或写入触摸板寄存器。需要系统提供 `getenforce` 和 `matchpathcon`。
-
-```bash
-sudo ./check-selinux.sh
-journalctl -b -u elan-haptic-restore.service
-# 如果安装了 audit 工具，复现报错后检查近期拒绝记录
-sudo ausearch -m AVC,USER_AVC -ts recent -i
-```
-
-启用 SELinux 时脚本用 `matchpathcon -V` 检查现有文件。若报告某个文件标签不符，可先用 `sudo restorecon -nv 文件路径` 预览，核对本地自定义规则后再决定是否修复。若标签正确仍有拒绝，请保留进程、源域、目标类型和被拒绝的权限，参照 [Red Hat 的 SELinux 排障说明](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/using_selinux/troubleshooting-problems-related-to-selinux_using-selinux) 分析。不要关闭强制模式或给所有 HID 设备放行。
-
-容器内已核对六个版本的离线文件上下文，另检查了 Fedora 两版的 targeted 策略。禁用状态只能查询策略预期值。真实设备上的 Enforcing、桌面授权及断电恢复仍需实测。
-
 ## 本地打包
 
 在项目根目录以普通用户运行。保留 `Cargo.lock`，构建脚本先获取锁定的依赖，再离线编译和测试，产物位于 `packaging/`。
@@ -134,4 +117,4 @@ GTK_A11Y=none GSK_RENDERER=cairo xvfb-run -a dbus-run-session -- cargo test --lo
 
 发布时同步更新 `Cargo.toml`、`Cargo.lock` 和 `packaging/PKGBUILD` 中的版本号，检查安装示例后推送对应的 `vX.Y.Z` 标签。只有标签匹配项目版本且所有任务通过，工作流才会将四个安装包和 SHA256 校验表发布到 GitHub Releases。
 
-CI 使用模拟设备，无法验证真实触摸板写入、桌面授权、断电恢复或 SELinux 与 AppArmor 强制策略下的行为。
+CI 使用模拟设备，无法验证真实触摸板写入、桌面授权、断电恢复或 AppArmor 强制策略下的行为。
