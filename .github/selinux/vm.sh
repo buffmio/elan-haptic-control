@@ -7,8 +7,8 @@ case "$1" in
 esac
 test -c /dev/kvm
 sudo setfacl -m "u:$USER:rw" /dev/kvm
-url="https://dl.fedoraproject.org/pub/fedora/linux/releases/$1/Cloud/x86_64/images"
-curl -fsSL --retry 3 "$url/Fedora-Cloud-Base-Generic-$build.x86_64.qcow2" -o disk.qcow2
+url="https://mirrors.kernel.org/fedora/releases/$1/Cloud/x86_64/images"
+curl -fsSL --max-time 160 --retry 2 "$url/Fedora-Cloud-Base-Generic-$build.x86_64.qcow2" -o disk.qcow2
 echo "$sha  disk.qcow2" | sha256sum -c -
 qemu-img resize disk.qcow2 18G
 ssh-keygen -q -t ed25519 -N '' -f key
@@ -20,11 +20,12 @@ qemu-system-x86_64 -accel kvm -cpu host -m 4096 -smp 2 -display none -serial fil
 vm=$!
 trap 'kill "$vm" || true' EXIT
 remote() {
-  ssh -i key -p 2222 -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new \
+  ssh -i key -o ConnectionAttempts=1 -p 2222 -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new \
     -o UserKnownHostsFile=./known_hosts fedora@127.0.0.1 "$@"
 }
 wait_vm() {
-  for i in {1..60}; do
+  for _ in {1..60}; do
+    kill -0 "$vm" || { tail -80 console.log; exit 1; }
     if remote true 2>/dev/null; then remote 'cloud-init status --wait'; return; fi
     sleep 3
   done

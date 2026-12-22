@@ -24,8 +24,9 @@ jobs:
           gh release download v0.1.10 -p '*.rpm' -p SHA256SUMS
           sha256sum --ignore-missing -c SHA256SUMS
           mv ./*.rpm app.rpm
-      - name: 启动 Fedora 并测试 RPM
+      - name: 安装虚拟机工具
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils seabios acl
-          bash .github/selinux/vm.sh ${{ matrix.fedora }}
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils seabios acl ipxe-qemu
+      - name: 启动 Fedora 并测试 RPM
+        run: bash .github/selinux/vm.sh ${{ matrix.fedora }}
