@@ -1,0 +1,31 @@
+name: Fedora SELinux
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/selinux]
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        fedora: [44, 45]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 下载并验证发布包
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.1.10 -p '*.rpm' -p SHA256SUMS
+          sha256sum --ignore-missing -c SHA256SUMS
+          mv ./*.rpm app.rpm
+      - name: 启动 Fedora 并测试 RPM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils seabios acl
+          bash .github/selinux/vm.sh ${{ matrix.fedora }}
