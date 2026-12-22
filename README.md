@@ -24,11 +24,11 @@ sha256sum --ignore-missing -c SHA256SUMS
 | 发行版 | 安装命令 |
 | --- | --- |
 | Debian 13、Ubuntu 26.04 LTS 和 26.10 | `sudo apt install ./elan-haptic-control_0.1.10-1_amd64.deb` |
-| Debian 12 | `sudo apt install ./elan-haptic-control_0.1.10-1~deb12_amd64.deb` |
+| Debian 12 | `sudo apt install ./elan-haptic-control_0.1.10-1.deb12_amd64.deb` |
 | Fedora 44 和 45 | `sudo dnf install ./elan-haptic-control-0.1.10-1.fc44.x86_64.rpm` |
 | Arch Linux | `sudo pacman -U ./elan-haptic-control-0.1.10-1-x86_64.pkg.tar.zst` |
 
-Debian 12 兼容包使用 libadwaita 1.2，开关和标题栏采用 GTK4 原生控件。Fedora 44 和 45 共用在 Fedora 44 上构建的 RPM。升级无需先卸载。
+Debian 12 本地构建的文件名含 `1~deb12`，发布时改为 `1.deb12`，包内版本保持不变。兼容包使用 libadwaita 1.2，开关和标题栏采用 GTK4 原生控件。Fedora 44 和 45 共用在 Fedora 44 上构建的 RPM。升级无需先卸载。
 
 ## 首次使用
 

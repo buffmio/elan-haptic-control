@@ -83,8 +83,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           v=${GITHUB_REF_NAME#v}
+          # GitHub 发布时会把 ~ 改为点，先按最终文件名生成校验表。
+          mv "elan-haptic-control_${v}-1~deb12_amd64.deb" "elan-haptic-control_${v}-1.deb12_amd64.deb"
           files=("elan-haptic-control_${v}-1_amd64.deb"
-                 "elan-haptic-control_${v}-1~deb12_amd64.deb"
+                 "elan-haptic-control_${v}-1.deb12_amd64.deb"
                  "elan-haptic-control-$v-1.fc44.x86_64.rpm"
                  "elan-haptic-control-$v-1-x86_64.pkg.tar.zst")
           sha256sum "${files[@]}" > SHA256SUMS
