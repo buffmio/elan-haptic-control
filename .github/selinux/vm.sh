@@ -7,7 +7,7 @@ case "$1" in
 esac
 test -c /dev/kvm
 sudo setfacl -m "u:$USER:rw" /dev/kvm
-url="https://mirrors.kernel.org/fedora/releases/$1/Cloud/x86_64/images"
+url="https://dl.fedoraproject.org/pub/fedora/linux/releases/$1/Cloud/x86_64/images"
 curl -fsSL --max-time 160 --retry 2 "$url/Fedora-Cloud-Base-Generic-$build.x86_64.qcow2" -o disk.qcow2
 echo "$sha  disk.qcow2" | sha256sum -c -
 qemu-img resize disk.qcow2 18G

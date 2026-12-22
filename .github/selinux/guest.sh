@@ -6,7 +6,7 @@ test "$(getenforce)" = Enforcing
 sestatus
 uname -r
 if [[ $1 == install ]]; then
-  dnf -y --setopt=install_weak_deps=False install audit policycoreutils rpm-build xorg-x11-server-Xvfb /usr/bin/xauth /usr/bin/xwininfo dbus-daemon kernel kernel-modules-extra
+  dnf -y --setopt=max_parallel_downloads=12 --setopt=install_weak_deps=False install audit policycoreutils rpm-build xorg-x11-server-Xvfb /usr/bin/xauth /usr/bin/xwininfo dbus-daemon kernel kernel-modules-extra
 fi
 name=elan-haptic-control
 unit=elan-haptic-restore.service
@@ -23,12 +23,15 @@ check_audit() {
   local rc=0
   ausearch -m AVC,USER_AVC,SELINUX_ERR -ts "$start" > denials 2>&1 || rc=$?
   cat denials
-  test "$rc" = 1 && grep -q 'no matches' denials
+  test "$rc" = 1
+  grep -q 'no matches' denials
 }
 check_install() {
   rpm -q "$name"
   rpm -V "$name"
-  rpm -ql "$name" > files
+  # RPM 也列出共享的 .build-id 目录，卸载后只要求文件和符号链接消失。
+  rpm -q --qf '[%{FILEMODES:perms} %{FILENAMES}\n]' "$name" | awk '$1 !~ /^d/ {print $2}' > files
+  grep -Fx /usr/bin/elanctl files
   xargs -a files matchpathcon -V
   bash packaging/check-selinux.sh
   systemd-analyze verify "$unit"
@@ -39,12 +42,13 @@ check_install() {
 remove_package() {
   dnf -y --disable-repo='*' remove "$name" --no-autoremove
   if rpm -q "$name"; then exit 1; fi
-  while read -r path; do test ! -e "$path"; done < files
+  while read -r path; do test ! -e "$path"; test ! -L "$path"; done < files
   sha256sum -c state
 }
 if [[ $1 == install ]]; then
-  test ! -e "$cfg" && test ! -e "$backup"
-  dnf -y install ./app.rpm
+  test ! -e "$cfg"
+  test ! -e "$backup"
+  dnf -y --setopt=max_parallel_downloads=12 --setopt=install_weak_deps=False install ./app.rpm
   check_install
   systemctl start "$unit"
   test ! -e "$cfg"
@@ -67,6 +71,7 @@ if [[ $1 == install ]]; then
   check_install
   sha256sum -c state
   rm "$cfg" "$backup"
+  rmdir /etc/elan-haptic /var/lib/elan-haptic
   cat /proc/sys/kernel/random/boot_id > before
   check_audit
   exit
