@@ -19,7 +19,7 @@ case "$1" in
 esac
 useradd -m builder
 cd /home/builder
-cp -r /source/{Cargo.toml,Cargo.lock,src,packaging} .
+cp -r /source/{Cargo.toml,Cargo.lock,LICENSE,COPYRIGHT,src,packaging} .
 chown -R builder:builder .
 case "$1" in
   arch)

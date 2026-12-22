@@ -26,6 +26,8 @@ case "$1" in
         cargo test "$@"
         pkg=$work/debian/$name
         DESTDIR=$pkg ./packaging/install.sh
+        install -d "$pkg/usr/share/doc/$name"
+        cat COPYRIGHT LICENSE > "$pkg/usr/share/doc/$name/copyright"
         cp packaging/debian/control "$work/debian/"
         for hook in postinst postrm; do
             install -Dm755 packaging/debian/reload "$pkg/DEBIAN/$hook"
@@ -40,7 +42,7 @@ case "$1" in
     rpm)
         mkdir "$work/SOURCES"
         tar -czf "$work/SOURCES/$name-$version.tar.gz" \
-            --transform="s,^,$name-$version/," Cargo.toml Cargo.lock src \
+            --transform="s,^,$name-$version/," Cargo.toml Cargo.lock LICENSE COPYRIGHT src \
             packaging/install.sh packaging/*.desktop packaging/*.svg \
             packaging/*.policy packaging/*.rules packaging/*.service
         rpmbuild -bb --define "_topdir $work" --define "app_version $version" \

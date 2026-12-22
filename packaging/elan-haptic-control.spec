@@ -2,7 +2,7 @@ Name:           elan-haptic-control
 Version:        %{app_version}
 Release:        1%{?dist}
 Summary:        ELAN 触摸板设置
-License:        LicenseRef-Local
+License:        GPL-3.0-only
 ExclusiveArch:  x86_64
 Source0:        %{name}-%{version}.tar.gz
 BuildRequires:  cargo >= 1.85
@@ -33,6 +33,7 @@ cargo test --release --locked --offline
 DESTDIR=%{buildroot} ./packaging/install.sh
 
 %files
+%license LICENSE COPYRIGHT
 %{_bindir}/elanctl
 %{_bindir}/elan-haptic-control
 %{_datadir}/applications/org.elan.HapticControl.desktop

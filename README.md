@@ -1,7 +1,20 @@
-# ELAN 触摸板设置
+<p align="center">
+  <img src="packaging/org.elan.HapticControl.svg" width="96" height="96" alt="ELAN 触摸板设置图标">
+</p>
 
-[![CI](https://github.com/buffmio/elan-haptic-control/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/buffmio/elan-haptic-control/actions/workflows/ci.yml)
-[下载最新版](https://github.com/buffmio/elan-haptic-control/releases/latest) · [命令行用法](#命令行用法) · [恢复与备份](#恢复与备份) · [本地打包](#本地打包)
+<h1 align="center">ELAN 触摸板设置</h1>
+
+<p align="center">
+  <a href="https://github.com/buffmio/elan-haptic-control/actions/workflows/ci.yml"><img src="https://github.com/buffmio/elan-haptic-control/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/buffmio/elan-haptic-control/releases/latest">下载最新版</a> ·
+  <a href="#安装">安装</a> ·
+  <a href="#命令行用法">命令行用法</a> ·
+  <a href="#恢复与备份">恢复与备份</a> ·
+  <a href="LICENSE">GPL-3.0-only</a>
+</p>
 
 在 Linux 上调节 **ThinkPad Z13 Gen 1** 的触摸板点击振动、按压力度和小红点按键。修改立即生效，首次写入前自动备份。可选的自动恢复功能在设备重新上线时运行，无需常驻进程。
 
@@ -9,7 +22,9 @@
 
 > **适用范围**　仅针对 x86_64 上的 I²C ELAN06A0（04F3:3231）开发。其他机型或固件未经验证。程序会写入硬件参数，请勿同时运行其他调节工具。
 
-![演示模式下的点击振动、按压力度和自动恢复选项](preview.png)
+<p align="center">
+  <a href="preview.png"><img src="preview.png" width="620" alt="浅色演示界面，显示点击振动、按压力度和自动恢复选项"></a>
+</p>
 
 ## 安装
 
@@ -109,7 +124,7 @@ cargo build --locked --no-default-features --bin elanctl
 GTK_A11Y=none GSK_RENDERER=cairo xvfb-run -a dbus-run-session -- cargo test --locked --bin elan-haptic-control rapid_edits -- --ignored
 ```
 
-验证下拉菜单时，请在启用桌面合成的环境中分别展开三项，用相同的鼠标操作对比顶部尖角、圆角、行距和选中标记。仅检查收起状态或使用未启用合成的 Xvfb 截图会漏掉弹窗轮廓差异。参见[三个菜单的展开截图](menus.png)。
+验证下拉菜单时，请在启用桌面合成的环境中分别展开三项，用相同的鼠标操作对比顶部尖角、圆角、行距和选中标记。仅检查收起状态或使用未启用合成的 Xvfb 截图会漏掉弹窗轮廓差异。
 
 ## 持续集成与发布
 
@@ -118,3 +133,7 @@ GTK_A11Y=none GSK_RENDERER=cairo xvfb-run -a dbus-run-session -- cargo test --lo
 发布时同步更新 `Cargo.toml`、`Cargo.lock` 和 `packaging/PKGBUILD` 中的版本号，检查安装示例后推送对应的 `vX.Y.Z` 标签。只有标签匹配项目版本且所有任务通过，工作流才会将四个安装包和 SHA256 校验表发布到 GitHub Releases。
 
 CI 使用模拟设备，无法验证真实触摸板写入、桌面授权、断电恢复或 AppArmor 强制策略下的行为。
+
+## 许可证
+
+Copyright © 2026 buffmio。项目采用 [GNU 通用公共许可证第 3 版](LICENSE)（仅限第 3 版，`GPL-3.0-only`）。
