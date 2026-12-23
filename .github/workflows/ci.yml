@@ -100,3 +100,8 @@ jobs:
 
           安装包未签名。请参阅 [安装与校验说明](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#安装)。" \
             "${files[@]}" SHA256SUMS
+
+  aur:
+    needs: release
+    if: github.repository == 'buffmio/elan-haptic-control' && github.event_name == 'push' && github.ref_type == 'tag'
+    uses: ./.github/workflows/aur.yml

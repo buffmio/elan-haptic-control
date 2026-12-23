@@ -1,0 +1,58 @@
+name: AUR
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: aur-elan-haptic-control-bin
+
+jobs:
+  sync:
+    if: github.repository == 'buffmio/elan-haptic-control' && (github.ref_type == 'tag' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    environment: aur
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 校验最新正式版并更新 AUR 元数据
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --json tagName --jq .tagName)
+          if [[ $GITHUB_REF_TYPE == tag ]]; then test "$tag" = "$GITHUB_REF_NAME"; fi
+          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[1-9][0-9]*$ ]]
+          file="elan-haptic-control-${tag#v}-x86_64.pkg.tar.zst"
+          gh release download "$tag" --pattern "$file" --pattern SHA256SUMS
+          digest=$(sha256sum "$file")
+          grep -Fx "$digest" SHA256SUMS
+          git clone --branch master https://aur.archlinux.org/elan-haptic-control-bin.git aur
+          bash .github/update-aur.sh "$tag" "${digest%% *}" aur
+      - name: 推送到 AUR，版本一致时仅验证访问权限
+        working-directory: aur
+        env:
+          AUR_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key=$(mktemp)
+          trap 'unlink "$key"' EXIT
+          printf '%s\n' "$AUR_KEY" > "$key"
+          unset AUR_KEY
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$GITHUB_WORKSPACE/.github/aur_known_hosts"
+          url=ssh://aur@aur.archlinux.org/elan-haptic-control-bin.git
+          if git diff --quiet -- PKGBUILD .SRCINFO; then
+            git push --dry-run "$url" HEAD:master
+            echo '版本及校验值均一致，未创建提交。'
+            exit 0
+          fi
+          git add PKGBUILD .SRCINFO
+          git diff --cached --check
+          version=$(awk '$1 == "pkgver" {print $3}' .SRCINFO)
+          revision=$(awk '$1 == "pkgrel" {print $3}' .SRCINFO)
+          git -c user.name=buffmio -c user.email=39292816+buffmio@users.noreply.github.com \
+            commit -m "Update elan-haptic-control-bin to $version-$revision"
+          git push "$url" HEAD:master

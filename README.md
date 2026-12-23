@@ -28,6 +28,10 @@
 
 ## 安装
 
+Arch Linux 用户可以通过 [AUR 的 elan-haptic-control-bin](https://aur.archlinux.org/packages/elan-haptic-control-bin) 安装预编译版。使用 `yay -S elan-haptic-control-bin` 或 `paru -S elan-haptic-control-bin`，两者任选其一。该包与手动安装的 `elan-haptic-control` 冲突，切换时请确认包管理器的替换提示。
+
+### 手动安装
+
 从 [GitHub Releases](https://github.com/buffmio/elan-haptic-control/releases/latest) 下载对应的安装包和 `SHA256SUMS`，放在同一目录。以下示例使用 0.1.10-2，升级时按实际文件名替换版本号。
 
 ```bash
@@ -133,6 +137,8 @@ GTK_A11Y=none GSK_RENDERER=cairo xvfb-run -a dbus-run-session -- cargo test --lo
 所有发行版共用 `packaging/PKGBUILD` 中的打包修订号 `pkgrel`。仅更新打包内容时递增 `pkgrel`。发布新软件版本时，同步更新 `Cargo.toml`、`Cargo.lock` 和 `packaging/PKGBUILD` 的版本号，并将 `pkgrel` 重置为 1。
 
 检查安装示例后推送 `vX.Y.Z-N` 标签，例如 `v0.1.10-2`。只有标签与软件版本、打包修订号匹配且所有测试和构建通过，工作流才会将四个安装包和 SHA256 校验表发布到 GitHub Releases。
+
+GitHub Release 发布成功后，[AUR 工作流](.github/workflows/aur.yml) 会下载 Arch 包并核对 SHA256，再更新 AUR 的 `PKGBUILD` 和 `.SRCINFO`。AUR 的修订号单独计数，同一软件版本重新打包时递增，新软件版本从 1 开始。重复运行不会重复提交。若同步失败，可在 [Actions → AUR](https://github.com/buffmio/elan-haptic-control/actions/workflows/aur.yml) 选择 `main` 手动同步最新正式版，无需重新发布 GitHub Release。
 
 CI 使用模拟设备，无法验证真实触摸板写入、桌面授权、断电恢复或 AppArmor 强制策略下的行为。
 
